@@ -80,7 +80,7 @@ class MotionAnimationGenerator:
 
         return generator()
 
-    def _get_imports(self, needs_presence: bool = False, needs_hooks: bool = False) -> str:
+    def _get_imports(self, needs_presence: bool = False, needs_hooks: bool = False, needs_children: bool = True) -> str:
         """Generate import statements."""
         imports = ["import { motion"]
 
@@ -92,8 +92,8 @@ class MotionAnimationGenerator:
         if needs_hooks:
             imports.append("import { useState } from 'react'")
 
-        if self.typescript:
-            imports.append("import type { Variants } from 'framer-motion'")
+        if self.typescript and needs_children:
+            imports.append("import type { ReactNode } from 'react'")
 
         return "\n".join(imports)
 
@@ -104,7 +104,7 @@ class MotionAnimationGenerator:
 
         return f"""
 interface {self.name}Props {{
-  children?: React.ReactNode
+  children?: ReactNode
 }}
 """
 
@@ -163,8 +163,8 @@ export function {self.name}{props_sig} {{
         constraints_code = ""
         if self.constraints:
             constraints_code = """
-      dragConstraints={{{{ left: -100, right: 100, top: -100, bottom: 100 }}}}
-      dragElastic={{0.1}}"""
+      dragConstraints={{ left: -100, right: 100, top: -100, bottom: 100 }}
+      dragElastic={0.1}"""
 
         return f"""{imports}
 {props_interface}
@@ -245,7 +245,7 @@ export function {self.name}({{ children }}{': ' + self.name + 'Props' if self.ty
         padding: '20px'
       }}}}
       transition={{{{
-        layout: {{{{ duration: 0.3, ease: 'easeInOut' }}}}
+        layout: {{ duration: 0.3, ease: 'easeInOut' }}
       }}}}
     >
       <motion.div layout="position">
@@ -310,32 +310,32 @@ export function {self.name}({{ children }}{': ' + self.name + 'Props' if self.ty
 
     def _generate_stagger(self) -> str:
         """Generate staggered children animation."""
-        imports = self._get_imports()
+        imports = self._get_imports(needs_children=False)
         if self.typescript:
-            imports = self._get_imports() + "\nimport type { Variants } from 'framer-motion'"
+            imports = self._get_imports(needs_children=False) + "\nimport type { Variants } from 'framer-motion'"
 
         variants = "Variants" if self.typescript else ""
 
         return f"""{imports}
 
 const container{': ' + variants if variants else ''} = {{
-  hidden: {{{{ opacity: 0 }}}},
-  visible: {{{{
+  hidden: {{ opacity: 0 }},
+  visible: {{
     opacity: 1,
-    transition: {{{{
+    transition: {{
       staggerChildren: 0.1,
       delayChildren: 0.2
-    }}}}
-  }}}}
+    }}
+  }}
 }}
 
 const item{': ' + variants if variants else ''} = {{
-  hidden: {{{{ opacity: 0, y: 20 }}}},
-  visible: {{{{
+  hidden: {{ opacity: 0, y: 20 }},
+  visible: {{
     opacity: 1,
     y: 0,
-    transition: {{{{ duration: 0.5 }}}}
-  }}}}
+    transition: {{ duration: 0.5 }}
+  }}
 }}
 
 export function {self.name}() {{
@@ -406,11 +406,12 @@ export function {self.name}({{ children }}{': ' + self.name + 'Props' if self.ty
 
     def _generate_variant(self) -> str:
         """Generate variant-based animation system."""
-        imports = self._get_imports(needs_hooks=True)
+        imports = self._get_imports(needs_hooks=True, needs_children=False)
         if self.typescript:
             imports += "\nimport type { Variants } from 'framer-motion'"
 
         variants_type = ": Variants" if self.typescript else ""
+        status_type = "<'inactive' | 'active' | 'complete'>" if self.typescript else ""
 
         return f"""{imports}
 
@@ -418,22 +419,22 @@ const variants{variants_type} = {{
   inactive: {{
     scale: 1,
     backgroundColor: '#cccccc',
-    transition: {{{{ duration: 0.3 }}}}
+    transition: {{ duration: 0.3 }}
   }},
   active: {{
     scale: 1.1,
     backgroundColor: '#667eea',
-    transition: {{{{ type: 'spring', stiffness: 300, damping: 20 }}}}
+    transition: {{ type: 'spring', stiffness: 300, damping: 20 }}
   }},
   complete: {{
     scale: 1,
     backgroundColor: '#10b981',
-    transition: {{{{ duration: 0.3 }}}}
+    transition: {{ duration: 0.3 }}
   }}
 }}
 
 export function {self.name}() {{
-  const [status, setStatus] = useState<'inactive' | 'active' | 'complete'>('inactive')
+  const [status, setStatus] = useState{status_type}('inactive')
 
   const handleClick = () => {{
     if (status === 'inactive') {{

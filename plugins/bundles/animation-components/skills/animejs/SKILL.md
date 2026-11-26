@@ -511,7 +511,6 @@ anime({
 
 ### Assets
 - `starter_animejs/` - Vanilla JS + Vite template with examples
-- `examples/` - Real-world patterns (SVG morphing, stagger grids, timelines)
 
 ## Related Skills
 

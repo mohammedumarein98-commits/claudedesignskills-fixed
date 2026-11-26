@@ -96,7 +96,7 @@ class R3FSceneSetup:
         typescript: bool = False,
         lighting: Optional[List[str]] = None,
         controls: Optional[str] = None,
-        environment: Optional[str] = None,
+        environment: Optional[str] = 'auto',
         shadows: bool = False,
         post_processing: bool = False,
         performance: bool = False,
@@ -107,7 +107,7 @@ class R3FSceneSetup:
         self.typescript = typescript
         self.lighting = lighting or preset_config['lighting']
         self.controls = controls or preset_config['controls'][0]
-        self.environment = environment if environment is not None else preset_config['environment']
+        self.environment = preset_config['environment'] if environment == 'auto' else (None if environment in (None, 'none') else environment)
         self.shadows = shadows or preset_config['shadows']
         self.post_processing = post_processing or preset_config.get('post_processing', False)
         self.performance = performance or preset_config.get('performance', False)
@@ -175,8 +175,8 @@ class R3FSceneSetup:
         if self.physics:
             imports.append("import { Physics, RigidBody } from '@react-three/rapier'")
 
-        if self.typescript:
-            imports.append("import * as THREE from 'three'")
+        if self.typescript and self.physics:
+            imports.append("import type { ReactNode } from 'react'")
 
         return "\n".join(imports)
 
@@ -316,13 +316,15 @@ class R3FSceneSetup:
         if not self.physics:
             return "// Physics disabled"
 
+        typing = ': { children?: ReactNode }' if self.typescript else ''
         return """function PhysicsWorld({ children }) {
   return (
     <Physics gravity={[0, -9.81, 0]}>
       {children}
     </Physics>
   )
-}"""
+}""".replace('function PhysicsWorld({ children })',
+             f'function PhysicsWorld({{ children }}{typing})')
 
     def _generate_scene_component(self) -> str:
         """Generate main scene component."""
@@ -336,7 +338,25 @@ class R3FSceneSetup:
         if self.performance:
             components.append("      <PerformanceOptimizations />")
 
-        components.append("""
+        if self.physics:
+            components.append("""
+      {/* 3D Objects — dynamic rigid body */}
+      <RigidBody colliders="cuboid" position={[0, 1, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial color="orange" />
+        </mesh>
+      </RigidBody>
+
+      {/* Ground — fixed physics collider */}
+      <RigidBody type="fixed" colliders="cuboid" position={[0, -0.05, 0]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[10, 0.1, 10]} />
+          <meshStandardMaterial color="#808080" />
+        </mesh>
+      </RigidBody>""")
+        else:
+            components.append("""
       {/* 3D Objects */}
       <mesh position={[0, 1, 0]} castShadow>
         <boxGeometry args={[1, 1, 1]} />
@@ -384,7 +404,6 @@ class R3FSceneSetup:
 
         if self.performance:
             canvas_props.append("dpr={[1, 2]}")
-            canvas_props.append('frameloop="demand"')
 
         props_str = " ".join(canvas_props)
 
@@ -447,7 +466,7 @@ def interactive_mode():
         print("  2. sky         - Sky component")
         print("  3. none        - No environment")
         env_choice = input("Select environment (1-3): ").strip()
-        env_map = {'1': 'drei-preset', '2': 'sky', '3': None}
+        env_map = {'1': 'drei-preset', '2': 'sky', '3': 'none'}
         environment = env_map.get(env_choice, None)
 
         # Features
@@ -579,7 +598,7 @@ def main():
         lighting = [l.strip() for l in args.lighting.split(',')]
 
     # Parse environment
-    environment = args.environment if args.environment != 'none' else None
+    environment = args.environment if args.environment is not None else 'auto'
 
     # Generate scene
     setup = R3FSceneSetup(

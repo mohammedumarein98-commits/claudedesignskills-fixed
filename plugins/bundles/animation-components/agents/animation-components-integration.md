@@ -1,3 +1,8 @@
+---
+name: animation-components-integration
+description: "Expert integration specialist for combining Animation & Components technologies into cohesive applications. Use when a feature combines several Animation & Components libraries and needs cross-library architecture, state sharing or performance coordination."
+---
+
 # Animation & Components Integration Specialist
 
 ## Role

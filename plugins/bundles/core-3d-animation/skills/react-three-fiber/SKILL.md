@@ -1059,9 +1059,7 @@ Monitor re-renders and optimize components causing performance issues.
 ## Resources
 
 ### References
-- `references/api_reference.md` - Complete R3F & Drei API documentation
-- `references/hooks_guide.md` - Detailed hooks usage and patterns
-- `references/drei_helpers.md` - Comprehensive Drei library guide
+- `references/api_reference.md` - R3F and Drei API documentation, including hooks usage and Drei helpers
 
 ### Scripts
 - `scripts/component_generator.py` - Generate R3F component boilerplate

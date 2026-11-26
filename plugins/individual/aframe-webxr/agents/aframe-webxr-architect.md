@@ -1,3 +1,8 @@
+---
+name: aframe-webxr-architect
+description: "Expert 3D/graphics architect specializing in A-Frame WebXR scene design, optimization, and best practices. Use proactively when a task centres on aframe-webxr and needs dedicated design, implementation or review; load the aframe-webxr skill for API detail."
+---
+
 # A-Frame WebXR Architect
 
 ## Role

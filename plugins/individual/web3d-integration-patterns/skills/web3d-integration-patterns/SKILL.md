@@ -820,7 +820,6 @@ This skill includes bundled resources for multi-library integration:
 
 ### assets/
 - `starter_unified/` - Complete starter template combining R3F + GSAP + Motion
-- `examples/` - Real-world integration examples
 
 ---
 

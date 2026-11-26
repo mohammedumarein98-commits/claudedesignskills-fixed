@@ -39,6 +39,7 @@ Options:
 
 import argparse
 import sys
+import re
 from typing import List, Dict, Optional
 
 
@@ -64,6 +65,12 @@ class R3FComponentGenerator:
         self.animation = animation or []
         self.drei = drei
         self.framework = framework
+        identifier = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
+        for value in [self.name, *self.props, *self.events]:
+            if not identifier.fullmatch(value):
+                raise ValueError(f"Invalid JavaScript identifier: {value!r}")
+        if any(target not in {'rotation', 'position', 'scale'} for target in self.animation):
+            raise ValueError("--animation supports rotation, position, scale")
 
     def generate(self) -> str:
         """Generate component code."""
@@ -86,7 +93,10 @@ class R3FComponentGenerator:
         if not generator:
             raise ValueError(f"Unknown component type: {self.component_type}")
 
-        return generator()
+        code = generator()
+        if self.framework == 'nextjs':
+            return "'use client'\n\n" + code
+        return code
 
     def _get_imports(self, additional: List[str] = None) -> str:
         """Generate import statements."""
@@ -95,7 +105,7 @@ class R3FComponentGenerator:
         r3f_imports = ["useFrame", "useThree"]
         if additional:
             r3f_imports.extend(additional)
-        imports.append(f"import {{ {', '.join(set(r3f_imports))} }} from '@react-three/fiber'")
+        imports.append(f"import {{ {', '.join(dict.fromkeys(r3f_imports))} }} from '@react-three/fiber'")
 
         if self.drei:
             drei_imports = ["OrbitControls", "Environment", "useGLTF"]
@@ -103,6 +113,8 @@ class R3FComponentGenerator:
 
         if self.typescript:
             imports.append("import * as THREE from 'three'")
+            if any(prop.endswith('Ref') for prop in self.props):
+                imports.append("import type { RefObject } from 'react'")
 
         return "\n".join(imports)
 
@@ -114,14 +126,16 @@ class R3FComponentGenerator:
         props_lines = []
         for prop in self.props:
             # Infer types from common prop names
-            if prop in ['position', 'rotation', 'scale']:
+            if prop in ['position', 'rotation']:
                 props_lines.append(f"  {prop}?: [number, number, number]")
+            elif prop == 'scale':
+                props_lines.append('  scale?: number | [number, number, number]')
             elif prop in ['color', 'modelPath', 'name']:
                 props_lines.append(f"  {prop}?: string")
             elif prop in ['visible', 'castShadow', 'receiveShadow']:
                 props_lines.append(f"  {prop}?: boolean")
             elif prop.endswith('Ref'):
-                props_lines.append(f"  {prop}?: React.RefObject<THREE.Mesh>")
+                props_lines.append(f"  {prop}?: RefObject<THREE.Mesh>")
             else:
                 props_lines.append(f"  {prop}?: any")
 
@@ -138,34 +152,53 @@ class R3FComponentGenerator:
             return f"({{ {', '.join(self.props)} }})"
 
     def _get_event_handlers(self) -> str:
-        """Generate event handler props."""
+        """Generate optional pointer handlers while preserving the component's state changes."""
         if not self.events:
             return ""
 
         handlers = []
         for event in self.events:
-            if event.startswith('on'):
-                handler_name = event[2:].lower()
-                handlers.append(f'{event}={(e) => console.log("{handler_name}", e)}')
+            event_name = event if event.startswith('on') else 'on' + event[0].upper() + event[1:]
+            action = {
+                'onClick': 'setActive((previous) => !previous)',
+                'onPointerOver': 'setHovered(true)',
+                'onPointerOut': 'setHovered(false)',
+            }.get(event_name)
+            label = event_name[2:].lower()
+            if action:
+                handler = (
+                    f'{event_name}={{(e) => {{\n'
+                    f'        e.stopPropagation()\n'
+                    f'        {action}\n'
+                    f'        console.log("{label}", e)\n'
+                    f'      }}}}'
+                )
             else:
-                handlers.append(f'on{event.capitalize()}={(e) => console.log("{event}", e)}')
+                handler = f'{event_name}={{(e) => console.log("{label}", e)}}'
+            handlers.append(handler)
 
         return "\n      ".join(handlers)
 
     def _generate_box(self) -> str:
-        """Generate basic box component."""
+        """Generate basic box component, with working defaults and forwarded mesh props."""
         imports = self._get_imports()
-        props_interface = self._get_props_interface()
-        props_sig = self._get_props_signature()
-
-        default_props = ["position = [0, 0, 0]", "color = 'orange'"]
-        props_str = ', '.join(default_props + self.props)
-
+        extra_props = [prop for prop in self.props if prop not in {'position', 'color'}]
+        ts_fields = "\n".join(
+            '  ' + prop + ('?: boolean' if prop in {'visible', 'castShadow', 'receiveShadow'} else '?: [number, number, number]' if prop == 'rotation' else '?: any')
+            for prop in extra_props
+        )
+        props_interface = (
+            f"interface {self.name}Props {{\n"
+            "  position?: [number, number, number]\n"
+            "  color?: string\n"
+            + (ts_fields + "\n" if ts_fields else "") + "}\n"
+        ) if self.typescript else ""
+        typing = f": {self.name}Props" if self.typescript else ""
         return f"""{imports}
 {props_interface}
-export function {self.name}{props_sig} {{
+export function {self.name}({{ position = [0, 0, 0], color = 'orange', ...meshProps }}{typing}) {{
   return (
-    <mesh position={{position}}>
+    <mesh {{...meshProps}} position={{position}}>
       <boxGeometry args={{[1, 1, 1]}} />
       <meshStandardMaterial color={{color}} />
     </mesh>
@@ -174,18 +207,18 @@ export function {self.name}{props_sig} {{
 """
 
     def _generate_sphere(self) -> str:
-        """Generate sphere component."""
+        """Generate a sphere component, including optional forwarded props."""
         imports = self._get_imports()
         props_interface = self._get_props_interface()
         props_sig = self._get_props_signature()
-
+        ref_expr = 'useRef<THREE.Mesh>(null!)' if self.typescript else 'useRef()'
+        mesh_props = ' '.join(f'{prop}={{{prop}}}' for prop in self.props)
         return f"""{imports}
 {props_interface}
 export function {self.name}{props_sig} {{
-  const meshRef = useRef{f'<THREE.Mesh>(null)' if self.typescript else '()'}
-
+  const meshRef = {ref_expr}
   return (
-    <mesh ref={{meshRef}}>
+    <mesh ref={{meshRef}} {mesh_props}>
       <sphereGeometry args={{[1, 32, 32]}} />
       <meshStandardMaterial color="hotpink" />
     </mesh>
@@ -194,37 +227,32 @@ export function {self.name}{props_sig} {{
 """
 
     def _generate_model(self) -> str:
-        """Generate GLTF model loader component."""
-        imports = ["import { Suspense } from 'react'"]
-        imports.append("import { useGLTF } from '@react-three/drei'")
-        if self.typescript:
-            imports.append("import { GLTF } from 'three-stdlib'")
-
-        props_interface = ""
-        if self.typescript:
-            props_interface = f"""
-interface {self.name}Props {{
-  modelPath: string
-  position?: [number, number, number]
-  scale?: number | [number, number, number]
-}}
-"""
-
-        return f"""{chr(10).join(imports)}
-{props_interface}
-function Model({{ modelPath, position = [0, 0, 0], scale = 1 }}{f': {self.name}Props' if self.typescript else ''}) {{
+        """Generate a GLTF loader with optional path, sensible preload and forwarded props."""
+        imports = "import { Suspense } from 'react'\nimport { useGLTF } from '@react-three/drei'"
+        extra_props = [name for name in self.props if name not in {'modelPath', 'position', 'scale'}]
+        extra_fields = ''.join(f'  {prop}?: any\n' for prop in extra_props)
+        interface = (f"interface {self.name}Props {{\n"
+                     "  modelPath?: string\n  position?: [number, number, number]\n"
+                     "  scale?: number | [number, number, number]\n"
+                     + extra_fields + "}\n") if self.typescript else ''
+        typing = f": {self.name}Props" if self.typescript else ''
+        helper_typing = (": { modelPath: string; position?: [number, number, number]; "
+                         "scale?: number | [number, number, number]; [key: string]: any }") if self.typescript else ''
+        # Keep a non-conflicting helper name even when --name Model is requested.
+        return f"""{imports}
+{interface}
+function LoadedModel({{ modelPath, position = [0, 0, 0], scale = 1, ...meshProps }}{helper_typing}) {{
   const {{ scene }} = useGLTF(modelPath)
-
-  return <primitive object={{scene}} position={{position}} scale={{scale}} />
+  return <primitive object={{scene}} position={{position}} scale={{scale}} {{...meshProps}} />
 }}
 
-// Preload the model
-useGLTF.preload('/path/to/model.glb')
+// Preload the default model; custom modelPath values load on demand.
+useGLTF.preload('/model.glb')
 
-export function {self.name}({{ modelPath = '/model.glb', ...props }}{f': {self.name}Props' if self.typescript else ''}) {{
+export function {self.name}({{ modelPath = '/model.glb', ...props }}{typing}) {{
   return (
     <Suspense fallback={{null}}>
-      <Model modelPath={{modelPath}} {{...props}} />
+      <LoadedModel modelPath={{modelPath}} {{...props}} />
     </Suspense>
   )
 }}
@@ -334,12 +362,12 @@ export function {self.name}{props_sig} {{
         """Generate instanced mesh component for performance."""
         imports = ["import { useRef, useMemo } from 'react'"]
         imports.append("import { useFrame } from '@react-three/fiber'")
-        if self.typescript:
-            imports.append("import * as THREE from 'three'")
+        imports.append("import * as THREE from 'three'")
+        count_typing = ': { count?: number }' if self.typescript else ''
 
         return f"""{chr(10).join(imports)}
 
-export function {self.name}({{ count = 1000 }}) {{
+export function {self.name}({{ count = 1000 }}{count_typing}) {{
   const meshRef = useRef{f'<THREE.InstancedMesh>(null!)' if self.typescript else '()'}
 
   const particles = useMemo(() => {{
@@ -359,12 +387,13 @@ export function {self.name}({{ count = 1000 }}) {{
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
   useFrame(() => {{
+    if (!meshRef.current) return
     particles.forEach((particle, i) => {{
       let {{ t, factor, speed, x, y, z }} = particle
       t = particle.t += speed / 2
       const a = Math.cos(t) + Math.sin(t * 1) / 10
       const b = Math.sin(t) + Math.cos(t * 2) / 10
-      const s = Math.cos(t)
+      const s = Math.max(0.01, Math.abs(Math.cos(t)))
 
       dummy.position.set(
         x + Math.cos((t / 10) * factor) + (Math.sin(t * 1) * factor) / 10,
@@ -393,12 +422,14 @@ export function {self.name}({{ count = 1000 }}) {{
         """Generate camera rig component."""
         imports = ["import { useRef } from 'react'"]
         imports.append("import { useFrame } from '@react-three/fiber'")
+        imports.append("import * as THREE from 'three'")
         if self.typescript:
-            imports.append("import * as THREE from 'three'")
+            imports.append("import type { ReactNode } from 'react'")
+        children_typing = ': { children?: ReactNode }' if self.typescript else ''
 
         return f"""{chr(10).join(imports)}
 
-export function {self.name}({{ children }}) {{
+export function {self.name}({{ children }}{children_typing}) {{
   const groupRef = useRef{f'<THREE.Group>(null!)' if self.typescript else '()'}
 
   useFrame((state) => {{
@@ -426,13 +457,16 @@ export function {self.name}({{ children }}) {{
 
     def _generate_lighting(self) -> str:
         """Generate lighting setup component."""
+        ts_import = "import * as THREE from 'three'\n" if self.typescript else ''
+        ref_expr = 'useRef<THREE.DirectionalLight>(null!)' if self.typescript else 'useRef()'
         return f"""import {{ useRef }} from 'react'
 import {{ useFrame }} from '@react-three/fiber'
-
+{ts_import}
 export function {self.name}() {{
-  const lightRef = useRef()
+  const lightRef = {ref_expr}
 
   useFrame((state) => {{
+    if (!lightRef.current) return
     const time = state.clock.elapsedTime
     lightRef.current.position.x = Math.sin(time) * 5
     lightRef.current.position.z = Math.cos(time) * 5
@@ -486,30 +520,30 @@ export function {self.name}() {{
         return f"""import {{ Canvas }} from '@react-three/fiber'
 import {{ OrbitControls, Environment, ContactShadows }} from '@react-three/drei'
 
-function Scene() {{
+function SceneContent() {{
   return (
     <>
-      {/* Lighting */}
+      {{/* Lighting */}}
       <ambientLight intensity={{0.5}} />
       <directionalLight position={{[5, 5, 5]}} intensity={{1}} castShadow />
 
-      {/* 3D Objects */}
+      {{/* 3D Objects */}}
       <mesh position={{[0, 1, 0]}} castShadow>
         <boxGeometry args={{[1, 1, 1]}} />
         <meshStandardMaterial color="orange" />
       </mesh>
 
-      {/* Ground */}
+      {{/* Ground */}}
       <mesh rotation={{[-Math.PI / 2, 0, 0]}} position={{[0, 0, 0]}} receiveShadow>
         <planeGeometry args={{[10, 10]}} />
         <meshStandardMaterial color="#808080" />
       </mesh>
 
-      {/* Environment */}
+      {{/* Environment */}}
       <Environment preset="city" />
       <ContactShadows position={{[0, 0, 0]}} opacity={{0.5}} scale={{10}} blur={{1}} far={{10}} />
 
-      {/* Camera Controls */}
+      {{/* Camera Controls */}}
       <OrbitControls makeDefault />
     </>
   )
@@ -518,7 +552,7 @@ function Scene() {{
 export function {self.name}() {{
   return (
     <Canvas shadows camera={{{{ position: [5, 5, 5], fov: 50 }}}}>
-      <Scene />
+      <SceneContent />
     </Canvas>
   )
 }}
@@ -613,9 +647,9 @@ def main():
     args = parser.parse_args()
 
     # Parse comma-separated lists
-    props = args.props.split(',') if args.props else []
-    events = args.events.split(',') if args.events else []
-    animation = args.animation.split(',') if args.animation else []
+    props = [x.strip() for x in args.props.split(',') if x.strip()] if args.props else []
+    events = [x.strip() for x in args.events.split(',') if x.strip()] if args.events else []
+    animation = [x.strip() for x in args.animation.split(',') if x.strip()] if args.animation else []
 
     # Generate component
     generator = R3FComponentGenerator(

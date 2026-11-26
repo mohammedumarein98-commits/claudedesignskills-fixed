@@ -452,7 +452,6 @@ const springs = useSpring({ x: 100, rotation: 45 })
 
 ### Assets
 - `starter_spring/` - React + Vite template with React Spring examples
-- `examples/` - Real-world patterns (gestures, scroll, 3D integration)
 
 ## Related Skills
 

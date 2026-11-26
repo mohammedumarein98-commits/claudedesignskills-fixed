@@ -1,3 +1,8 @@
+---
+name: web3d-integration-patterns-specialist
+description: "Expert specialist in Web3D Integration Patterns implementation, patterns, and best practices. Use proactively when a task centres on web3d-integration-patterns and needs dedicated design, implementation or review; load the web3d-integration-patterns skill for API detail."
+---
+
 # Web3D Integration Patterns Specialist
 
 ## Role

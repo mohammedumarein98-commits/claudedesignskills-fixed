@@ -1,3 +1,8 @@
+---
+name: meta-skills-integration
+description: "Expert integration specialist for combining Meta Skills technologies into cohesive applications. Use when a feature combines several Meta Skills libraries and needs cross-library architecture, state sharing or performance coordination."
+---
+
 # Meta Skills Integration Specialist
 
 ## Role

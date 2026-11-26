@@ -15,6 +15,8 @@ import sys
 
 def round_number(value, precision=2):
     """Round number to specified precision."""
+    if isinstance(value, bool):
+        return value
     if isinstance(value, (int, float)):
         return round(value, precision)
     return value
@@ -43,13 +45,15 @@ def optimize_lottie(input_path, output_path=None, precision=2):
         json_str = json.dumps(optimized, separators=(',', ':'))
 
         if output_path:
+            # Capture the original size before writing, including when the
+            # user chooses the same input and output path (in-place mode).
+            import os
+            original_size = os.path.getsize(input_path)
             with open(output_path, 'w') as f:
                 f.write(json_str)
             print(f"✅ Optimized: {input_path} → {output_path}")
 
             # Show size reduction
-            import os
-            original_size = os.path.getsize(input_path)
             optimized_size = os.path.getsize(output_path)
             reduction = ((original_size - optimized_size) / original_size) * 100
 

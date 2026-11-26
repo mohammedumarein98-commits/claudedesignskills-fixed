@@ -1,3 +1,8 @@
+---
+name: spline-interactive-pipeline
+description: "Expert pipeline specialist for Spline workflows, asset optimization, and web integration. Use proactively when a task centres on spline-interactive and needs dedicated design, implementation or review; load the spline-interactive skill for API detail."
+---
+
 # Spline Pipeline Specialist
 
 ## Role

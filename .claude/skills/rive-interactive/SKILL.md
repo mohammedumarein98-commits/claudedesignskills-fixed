@@ -583,4 +583,3 @@ Run scripts from the skill directory:
 
 Starter templates and examples:
 - `starter_rive/` - Complete React + Rive template
-- `examples/` - Real-world integration patterns

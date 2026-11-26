@@ -747,7 +747,6 @@ This skill includes bundled resources:
 ### assets/
 - `starter_scroll/`: Complete scroll-driven site template
 - `easings/`: Easing visualization HTML tool
-- `examples/`: Real-world ScrollTrigger examples
 
 ## When to Use This Skill
 

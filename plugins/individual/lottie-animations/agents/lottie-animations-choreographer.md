@@ -1,3 +1,8 @@
+---
+name: lottie-animations-choreographer
+description: "Expert animation choreographer specializing in Lottie animation design, timing, and orchestration. Use proactively when a task centres on lottie-animations and needs dedicated design, implementation or review; load the lottie-animations skill for API detail."
+---
+
 # Lottie Animation Choreographer
 
 ## Role

@@ -157,7 +157,7 @@ class VariantBuilder:
         code = "const variants = {\n"
 
         for state_name, properties in self.variants.items():
-            code += f"  {state_name}: {{\n"
+            code += f"  {json.dumps(state_name, ensure_ascii=False)}: {{\n"
             code += self._format_properties(properties, indent=4)
             code += "  },\n"
 
@@ -170,7 +170,7 @@ class VariantBuilder:
         code += "const variants: Variants = {\n"
 
         for state_name, properties in self.variants.items():
-            code += f"  {state_name}: {{\n"
+            code += f"  {json.dumps(state_name, ensure_ascii=False)}: {{\n"
             code += self._format_properties(properties, indent=4)
             code += "  },\n"
 
@@ -183,16 +183,16 @@ class VariantBuilder:
         indent_str = " " * indent
 
         for key, value in properties.items():
+            key_literal = json.dumps(str(key), ensure_ascii=False)
             if isinstance(value, dict):
-                lines.append(f"{indent_str}{key}: {{")
+                lines.append(f"{indent_str}{key_literal}: {{")
                 lines.append(self._format_properties(value, indent + 2).rstrip())
                 lines.append(f"{indent_str}}},")
-            elif isinstance(value, str):
-                lines.append(f"{indent_str}{key}: '{value}',")
-            elif isinstance(value, bool):
-                lines.append(f"{indent_str}{key}: {str(value).lower()},")
             else:
-                lines.append(f"{indent_str}{key}: {value},")
+                # JSON literals are also valid JavaScript/TypeScript literals.
+                # This safely escapes quotes and newlines and handles booleans/null.
+                value_literal = json.dumps(value, ensure_ascii=False, allow_nan=False)
+                lines.append(f"{indent_str}{key_literal}: {value_literal},")
 
         return "\n".join(lines) + "\n"
 
@@ -429,7 +429,7 @@ def main():
     builder = VariantBuilder(preset=args.preset, typescript=args.typescript)
 
     # Run interactive mode if requested or no preset given
-    if args.interactive or (not args.preset and len(sys.argv) == 1):
+    if args.interactive or not args.preset:
         builder.interactive_build()
 
     # Generate code

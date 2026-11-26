@@ -813,8 +813,6 @@ module.exports = {
 - `references/customization_guide.md` - Prop-based customization patterns for both libraries
 
 ### Starter Assets
-- `assets/component_showcase/` - Interactive demo of all components
-- `assets/examples/` - Landing page sections, dashboard widgets, micro-interactions
 
 ## Related Skills
 

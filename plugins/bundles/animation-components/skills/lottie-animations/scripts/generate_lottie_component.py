@@ -11,6 +11,7 @@ Usage:
 """
 
 import argparse
+import re
 import sys
 
 TEMPLATES = {
@@ -73,13 +74,66 @@ import { DotLottieVue } from '@lottiefiles/dotlottie-vue';
   import { DotLottieSvelte } from '@lottiefiles/dotlottie-svelte';
 </script>
 
-<DotLottieSvelte
-  src="{animationSrc}"
-  loop=\u007btrue\u007d
-  autoplay=\u007btrue\u007d
-  style="height: {height}px; width: {width}px;"
-/>
-'''
+<div style="height: {height}px; width: {width}px;">
+  <DotLottieSvelte
+    src="{animationSrc}"
+    loop=\u007btrue\u007d
+    autoplay=\u007btrue\u007d
+  />
+</div>
+''',
+    'vue_interactive': '''<script setup>
+import { ref } from 'vue';
+import { DotLottieVue } from '@lottiefiles/dotlottie-vue';
+
+const playerRef = ref(null);
+const play = () => playerRef.value?.getDotLottieInstance()?.play();
+const pause = () => playerRef.value?.getDotLottieInstance()?.pause();
+const stop = () => playerRef.value?.getDotLottieInstance()?.stop();
+</script>
+
+<template>
+  <div>
+    <DotLottieVue
+      ref="playerRef"
+      src="{animationSrc}"
+      :loop="true"
+      :autoplay="false"
+      style="height: {height}px; width: {width}px;"
+    />
+    <div style="margin-top: 16px;">
+      <button type="button" @click="play">Play</button>
+      <button type="button" @click="pause">Pause</button>
+      <button type="button" @click="stop">Stop</button>
+    </div>
+  </div>
+</template>
+''',
+    'svelte_interactive': '''<script lang="ts">
+  import { DotLottieSvelte } from '@lottiefiles/dotlottie-svelte';
+  import type { DotLottie } from '@lottiefiles/dotlottie-svelte';
+
+  let dotLottie: DotLottie | null = null;
+  const play = () => dotLottie?.play();
+  const pause = () => dotLottie?.pause();
+  const stop = () => dotLottie?.stop();
+</script>
+
+<div style="height: {height}px; width: {width}px;">
+  <DotLottieSvelte
+    src="{animationSrc}"
+    loop={true}
+    autoplay={false}
+    dotLottieRefCallback={(instance) => { dotLottie = instance; }}
+  />
+</div>
+<div style="margin-top: 16px;">
+  <button type="button" onclick={play}>Play</button>
+  <button type="button" onclick={pause}>Pause</button>
+  <button type="button" onclick={stop}>Stop</button>
+</div>
+''',
+
 }
 
 def generate_component(framework, component_type, component_name, animation_src, height, width):
@@ -92,11 +146,18 @@ def generate_component(framework, component_type, component_name, animation_src,
 
     template = TEMPLATES[key]
 
-    code = template.format(
-        ComponentName=component_name,
-        animationSrc=animation_src,
-        height=height,
-        width=width
+    # Substitute only our four placeholders. JavaScript/JSX, Vue, and Svelte
+    # templates also use curly braces, which str.format() misinterprets.
+    values = {
+        'ComponentName': str(component_name),
+        'animationSrc': str(animation_src),
+        'height': str(height),
+        'width': str(width),
+    }
+    code = re.sub(
+        r'\{(ComponentName|animationSrc|height|width)\}',
+        lambda match: values[match.group(1)],
+        template,
     )
 
     return code
@@ -116,15 +177,12 @@ def interactive_mode():
     framework_map = {'1': 'react', '2': 'vue', '3': 'svelte'}
     framework = framework_map.get(framework_choice, 'react')
 
-    # Component type
-    if framework == 'react':
-        print("\nSelect component type:")
-        print("1. Basic (just displays animation)")
-        print("2. Interactive (with playback controls)")
-        type_choice = input("Enter choice (1-2): ").strip()
-        component_type = 'interactive' if type_choice == '2' else 'basic'
-    else:
-        component_type = 'basic'
+    # Component type (supported by React, Vue and Svelte)
+    print("\nSelect component type:")
+    print("1. Basic (just displays animation)")
+    print("2. Interactive (with playback controls)")
+    type_choice = input("Enter choice (1-2): ").strip()
+    component_type = 'interactive' if type_choice == '2' else 'basic'
 
     # Component details
     component_name = input("\nComponent name (e.g., HeroAnimation): ").strip() or "LottieAnimation"

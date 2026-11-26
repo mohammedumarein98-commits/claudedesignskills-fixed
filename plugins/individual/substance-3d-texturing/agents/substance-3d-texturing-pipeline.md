@@ -1,3 +1,8 @@
+---
+name: substance-3d-texturing-pipeline
+description: "Expert pipeline specialist for Substance 3D workflows, asset optimization, and web integration. Use proactively when a task centres on substance-3d-texturing and needs dedicated design, implementation or review; load the substance-3d-texturing skill for API detail."
+---
+
 # Substance 3D Pipeline Specialist
 
 ## Role

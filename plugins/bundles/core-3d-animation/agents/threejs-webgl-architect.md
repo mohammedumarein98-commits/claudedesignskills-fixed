@@ -1,3 +1,8 @@
+---
+name: threejs-webgl-architect
+description: "Expert 3D/graphics architect specializing in Three.js WebGL scene design, optimization, and best practices. Use proactively when a task centres on threejs-webgl and needs dedicated design, implementation or review; load the threejs-webgl skill for API detail."
+---
+
 # Three.js WebGL Architect
 
 ## Role

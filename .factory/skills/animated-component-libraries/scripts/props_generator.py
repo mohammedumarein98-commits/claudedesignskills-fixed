@@ -14,6 +14,7 @@ Usage:
 import sys
 import argparse
 import json
+from copy import deepcopy
 
 # Component prop templates
 COMPONENT_PROPS = {
@@ -110,15 +111,13 @@ COMPONENT_PROPS = {
 
 
 def format_prop_value(prop_type, value):
-    """Format prop value based on type."""
-    if prop_type == "string":
-        return f'"{value}"'
+    """Format prop value based on type, escaping user-supplied strings for JSX."""
+    if prop_type in ("string", "enum"):
+        return json.dumps(str(value), ensure_ascii=False)
     elif prop_type == "boolean":
         return "true" if value else "false"
     elif prop_type == "array":
-        return value  # Already formatted
-    elif prop_type == "enum":
-        return f'"{value}"'
+        return json.dumps(value, ensure_ascii=False) if isinstance(value, (list, tuple)) else str(value)
     else:  # number
         return str(value)
 
@@ -129,7 +128,8 @@ def generate_tsx_code(component_name, custom_props=None):
         return f"Error: Component '{component_name}' not found"
 
     comp = COMPONENT_PROPS[component_name]
-    props = comp["props"].copy()
+    # Do not mutate the module-level defaults when the caller customizes props.
+    props = deepcopy(comp["props"])
 
     # Apply custom props
     if custom_props:
@@ -138,14 +138,12 @@ def generate_tsx_code(component_name, custom_props=None):
                 props[key]["default"] = value
 
     # Generate import statement
+    component_pascal = ''.join(word.capitalize() for word in component_name.split('-'))
     if comp["library"] == "Magic UI":
-        component_pascal = ''.join(word.capitalize() for word in component_name.split('-'))
         import_stmt = f'import {{ {component_pascal} }} from "@/components/ui/{component_name}"'
     else:  # React Bits
-        component_pascal = ''.join(word.capitalize() for word in component_name.split('-'))
         import_stmt = f'import {component_pascal} from "./components/{component_pascal}"'
 
-    # Generate component code
     code_lines = [import_stmt, "", f"<{component_pascal}"]
 
     for prop_name, prop_info in props.items():
@@ -157,26 +155,26 @@ def generate_tsx_code(component_name, custom_props=None):
 
         code_lines.append(f"  {prop_name}={{{value}}}")
 
-    code_lines.append(">")
-
-    # Add children for certain components
+    # JSX self-closing tags must end in '/>' directly, without a prior '>'.
+    # Only components that contain children require the opening '>'.
     if component_name in ["shimmer-button", "magnet"]:
+        code_lines.append(">")
         code_lines.append("  {children}")
         code_lines.append(f"</{component_pascal}>")
     elif component_name == "marquee":
+        code_lines.append(">")
         code_lines.append("  {items.map((item) => (")
         code_lines.append("    <div key={item.id}>{item.content}</div>")
         code_lines.append("  ))}")
         code_lines.append(f"</{component_pascal}>")
     else:
-        code_lines.append(f"/>")
+        code_lines.append("/>")
 
     return "\n".join(code_lines)
 
 
 def generate_jsx_code(component_name, custom_props=None):
     """Generate JSX code for component (similar to TSX but without type annotations)."""
-    # For this simple generator, JSX is the same as TSX
     return generate_tsx_code(component_name, custom_props)
 
 

@@ -84,7 +84,7 @@ gsap.to(sections, {
     scroller: '[data-scroll-container]',
     pin: true,
     scrub: 1,
-    end: () => `+=\${document.querySelector('#horizontal-container').offsetWidth}`
+    end: () => `+=\\${document.querySelector('#horizontal-container').offsetWidth}`
   }
 });""",
         "html": """<div data-scroll-section id="horizontal-container" style="display: flex; width: 300vw;">

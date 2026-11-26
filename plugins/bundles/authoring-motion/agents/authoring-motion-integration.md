@@ -1,3 +1,8 @@
+---
+name: authoring-motion-integration
+description: "Expert integration specialist for combining 3D Authoring & Motion technologies into cohesive applications. Use when a feature combines several 3D Authoring & Motion libraries and needs cross-library architecture, state sharing or performance coordination."
+---
+
 # 3D Authoring & Motion Integration Specialist
 
 ## Role

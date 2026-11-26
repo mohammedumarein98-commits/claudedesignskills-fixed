@@ -1,3 +1,8 @@
+---
+name: locomotive-scroll-specialist
+description: "Expert specialist in Locomotive Scroll implementation, patterns, and best practices. Use proactively when a task centres on locomotive-scroll and needs dedicated design, implementation or review; load the locomotive-scroll skill for API detail."
+---
+
 # Locomotive Scroll Specialist
 
 ## Role

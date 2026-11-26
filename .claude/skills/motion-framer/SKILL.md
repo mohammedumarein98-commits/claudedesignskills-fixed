@@ -923,7 +923,6 @@ This skill includes:
 
 **assets/**
 - `starter_motion/` - Complete Motion + Vite starter template
-- `examples/` - Real-world Motion component patterns
 
 ### Community Resources
 - [Motion Dev Discord](https://discord.gg/motion) - Official community

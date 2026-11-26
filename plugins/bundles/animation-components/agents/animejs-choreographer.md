@@ -1,3 +1,8 @@
+---
+name: animejs-choreographer
+description: "Expert animation choreographer specializing in Anime.js animation design, timing, and orchestration. Use proactively when a task centres on animejs and needs dedicated design, implementation or review; load the animejs skill for API detail."
+---
+
 # Anime.js Animation Choreographer
 
 ## Role

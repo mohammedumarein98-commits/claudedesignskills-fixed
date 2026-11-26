@@ -1,3 +1,8 @@
+---
+name: barba-js-specialist
+description: "Expert specialist in Barba.js implementation, patterns, and best practices. Use proactively when a task centres on barba-js and needs dedicated design, implementation or review; load the barba-js skill for API detail."
+---
+
 # Barba.js Specialist
 
 ## Role

@@ -753,4 +753,3 @@ Run scripts from the skill directory:
 
 Starter templates and examples:
 - `starter_spline/` - Complete React + Spline template
-- `examples/` - Real-world integration patterns

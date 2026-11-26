@@ -1,3 +1,8 @@
+---
+name: animated-component-libraries-specialist
+description: "Expert specialist in Animated Component Libraries implementation, patterns, and best practices. Use proactively when a task centres on animated-component-libraries and needs dedicated design, implementation or review; load the animated-component-libraries skill for API detail."
+---
+
 # Animated Component Libraries Specialist
 
 ## Role

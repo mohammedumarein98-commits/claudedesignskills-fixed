@@ -1,3 +1,8 @@
+---
+name: playcanvas-engine-architect
+description: "Expert 3D/graphics architect specializing in PlayCanvas scene design, optimization, and best practices. Use proactively when a task centres on playcanvas-engine and needs dedicated design, implementation or review; load the playcanvas-engine skill for API detail."
+---
+
 # PlayCanvas Architect
 
 ## Role

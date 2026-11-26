@@ -1,3 +1,8 @@
+---
+name: modern-web-design-specialist
+description: "Expert specialist in Modern Web Design implementation, patterns, and best practices. Use proactively when a task centres on modern-web-design and needs dedicated design, implementation or review; load the modern-web-design skill for API detail."
+---
+
 # Modern Web Design Specialist
 
 ## Role

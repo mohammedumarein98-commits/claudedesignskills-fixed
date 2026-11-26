@@ -806,11 +806,8 @@ Create custom animations with CSS:
 ### References
 - `references/aos_api.md` - Complete AOS API reference
 - `references/animation_catalog.md` - All built-in animations with demos
-- `references/integration_patterns.md` - Framework integration guides
 
 ### Starter Assets
-- `assets/starter_aos/` - Complete AOS starter template
-- `assets/examples/` - Production-ready patterns
 
 ## Related Skills
 

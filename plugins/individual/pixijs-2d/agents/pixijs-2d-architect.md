@@ -1,3 +1,8 @@
+---
+name: pixijs-2d-architect
+description: "Expert 3D/graphics architect specializing in PixiJS 2D scene design, optimization, and best practices. Use proactively when a task centres on pixijs-2d and needs dedicated design, implementation or review; load the pixijs-2d skill for API detail."
+---
+
 # PixiJS 2D Architect
 
 ## Role

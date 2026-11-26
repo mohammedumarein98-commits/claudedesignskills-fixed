@@ -1,3 +1,8 @@
+---
+name: scroll-reveal-libraries-specialist
+description: "Expert specialist in Scroll Reveal Libraries implementation, patterns, and best practices. Use proactively when a task centres on scroll-reveal-libraries and needs dedicated design, implementation or review; load the scroll-reveal-libraries skill for API detail."
+---
+
 # Scroll Reveal Libraries Specialist
 
 ## Role

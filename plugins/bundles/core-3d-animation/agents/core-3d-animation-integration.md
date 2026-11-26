@@ -1,3 +1,8 @@
+---
+name: core-3d-animation-integration
+description: "Expert integration specialist for combining Core 3D & Animation technologies into cohesive applications. Use when a feature combines several Core 3D & Animation libraries and needs cross-library architecture, state sharing or performance coordination."
+---
+
 # Core 3D & Animation Integration Specialist
 
 ## Role
