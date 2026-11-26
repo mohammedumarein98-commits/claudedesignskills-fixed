@@ -1,14 +1,14 @@
 {
   "name": "authoring-motion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Professional 3D authoring and motion graphics pipeline with Blender, Spline, Rive, and Substance 3D",
   "author": {
     "name": "Claude Design Skillstack",
     "email": "oladotun.olatunji@gmail.com"
   },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/freshtechbro/claudedesignskills",
-  "repository": "https://github.com/freshtechbro/claudedesignskills.git",
+  "homepage": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed",
+  "repository": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed.git",
   "keywords": [
     "bundle",
     "authoring",

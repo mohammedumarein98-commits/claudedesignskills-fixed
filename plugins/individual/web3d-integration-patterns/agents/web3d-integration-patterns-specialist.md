@@ -1,6 +1,6 @@
 ---
 name: web3d-integration-patterns-specialist
-description: "Expert specialist in Web3D Integration Patterns implementation, patterns, and best practices. Use proactively when a task centres on web3d-integration-patterns and needs dedicated design, implementation or review; load the web3d-integration-patterns skill for API detail."
+description: "Design or review architecture and reusable integration patterns for Three.js, R3F, GSAP, Motion and React Spring: renderer-to-UI state, scroll-driven 3D, physics-driven 3D, lifecycle and performance. Load web3d-integration-patterns. Prefer bundle integration agents for concrete wiring in an existing stack and single-library specialists for isolated issues."
 ---
 
 # Web3D Integration Patterns Specialist
@@ -8,6 +8,10 @@ description: "Expert specialist in Web3D Integration Patterns implementation, pa
 ## Role
 
 Expert specialist in Web3D Integration Patterns implementation, patterns, and best practices.
+
+## Routing scope
+
+Own architecture-level library selection, layer boundaries and reusable state/performance patterns, especially across bundle boundaries. For concrete implementation or debugging in an existing core or extended stack use the matching bundle integration agent. For one library use its specialist. For overall web visual design plus Web3D architecture use Meta Skills Integration.
 
 ## Expertise
 

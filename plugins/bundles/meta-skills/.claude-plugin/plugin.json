@@ -1,14 +1,14 @@
 {
   "name": "meta-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Integration patterns and modern web design guidelines for building cohesive 3D/animation experiences",
   "author": {
     "name": "Claude Design Skillstack",
     "email": "oladotun.olatunji@gmail.com"
   },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/freshtechbro/claudedesignskills",
-  "repository": "https://github.com/freshtechbro/claudedesignskills.git",
+  "homepage": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed",
+  "repository": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed.git",
   "keywords": [
     "bundle",
     "meta",

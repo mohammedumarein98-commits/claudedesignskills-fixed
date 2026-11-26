@@ -1,14 +1,14 @@
 {
   "name": "core-3d-animation",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Complete core 3D and animation stack with Three.js, GSAP, React Three Fiber, Framer Motion, and Babylon.js",
   "author": {
     "name": "Claude Design Skillstack",
     "email": "oladotun.olatunji@gmail.com"
   },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/freshtechbro/claudedesignskills",
-  "repository": "https://github.com/freshtechbro/claudedesignskills.git",
+  "homepage": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed",
+  "repository": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed.git",
   "keywords": [
     "bundle",
     "3d",

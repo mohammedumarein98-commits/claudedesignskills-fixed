@@ -1,6 +1,6 @@
 ---
 name: core-3d-animation-integration
-description: "Expert integration specialist for combining Core 3D & Animation technologies into cohesive applications. Use when a feature combines several Core 3D & Animation libraries and needs cross-library architecture, state sharing or performance coordination."
+description: "Implement and debug integration between at least two of Three.js, React Three Fiber, GSAP/ScrollTrigger, Motion (Framer Motion) and Babylon.js in an existing feature. Own concrete wiring, synchronization and lifecycle. Prefer a single-library specialist for isolated work; use Web3D patterns for architecture-level design."
 ---
 
 # Core 3D & Animation Integration Specialist
@@ -8,6 +8,10 @@ description: "Expert integration specialist for combining Core 3D & Animation te
 ## Role
 
 Expert integration specialist for combining Core 3D & Animation technologies into cohesive applications.
+
+## Routing scope
+
+Own concrete implementation and debugging inside the core bundle: for example connect an existing Three.js scene to a GSAP timeline or synchronize an existing R3F scene with Motion UI. For architecture selection, reusable integration patterns or renderer-to-UI state design before implementation, the Web3D patterns specialist owns the architectural task. A single-library issue belongs to its specialist.
 
 ## Expertise
 

@@ -8,7 +8,7 @@
   },
   "metadata": {
     "description": "Professional design agency skillstack for 3D/WebGL, animation, and modern web development. Comprehensive collection covering Three.js, GSAP, React Three Fiber, Framer Motion, Babylon.js, and more. Includes 22 individual plugins + 5 category bundles.",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "homepage": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed",
     "repository": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed"
   },
@@ -199,7 +199,7 @@
     {
       "name": "modern-web-design",
       "source": "./plugins/individual/modern-web-design",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Modern web design trends, principles, and implementation patterns for 2024-2025. Use this skill when designing websites, creating interactive experiences, implementing design systems, ensuring accessibility, or building performance-first interfaces. Triggers on tasks involving modern design trends, micro-interactions, scrollytelling, bold minimalism, cursor UX, glassmorphism, accessibility compliance, performance optimization, or design system architecture. References animation skills (GSAP, Framer Motion, React Spring), 3D skills (Three.js, R3F, Babylon.js), and component libraries for implementation guidance.",
       "category": "design",
       "tags": [
@@ -235,7 +235,7 @@
     {
       "name": "pixijs-2d",
       "source": "./plugins/individual/pixijs-2d",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Fast, lightweight 2D rendering engine for creating interactive graphics, particle effects, and canvas-based applications using WebGL/WebGPU. Use this skill when building 2D games, particle systems, interactive canvases, sprite animations, or UI overlays on 3D scenes. Triggers on tasks involving PixiJS, 2D rendering, sprite sheets, particle effects, filters, or high-performance canvas graphics. Alternative to Canvas2D with WebGL acceleration for rendering thousands of sprites at 60 FPS.",
       "category": "2d-graphics",
       "tags": [
@@ -400,7 +400,7 @@
     {
       "name": "web3d-integration-patterns",
       "source": "./plugins/individual/web3d-integration-patterns",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Meta-skill for combining Three.js, GSAP ScrollTrigger, React Three Fiber, Motion, and React Spring for complex 3D web experiences. Use when building applications that integrate multiple 3D and animation libraries, requiring architecture patterns, state management, and performance optimization across the stack. Triggers on tasks involving library integration, multi-library architectures, scroll-driven 3D experiences, physics-based 3D animations, or complex interactive 3D applications.",
       "category": "integration",
       "tags": [
@@ -418,7 +418,7 @@
     {
       "name": "animation-components",
       "source": "./plugins/bundles/animation-components",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Comprehensive animation and component libraries with React Spring, Magic UI, React Bits, AOS, Anime.js, and Lottie",
       "category": "bundle",
       "tags": [
@@ -437,7 +437,7 @@
     {
       "name": "authoring-motion",
       "source": "./plugins/bundles/authoring-motion",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Professional 3D authoring and motion graphics pipeline with Blender, Spline, Rive, and Substance 3D",
       "category": "bundle",
       "tags": [
@@ -456,7 +456,7 @@
     {
       "name": "core-3d-animation",
       "source": "./plugins/bundles/core-3d-animation",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Complete core 3D and animation stack with Three.js, GSAP, React Three Fiber, Framer Motion, and Babylon.js",
       "category": "bundle",
       "tags": [
@@ -475,7 +475,7 @@
     {
       "name": "extended-3d-scroll",
       "source": "./plugins/bundles/extended-3d-scroll",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Extended 3D graphics and smooth scroll stack with A-Frame, lightweight effects, PlayCanvas, PixiJS, Locomotive Scroll, and Barba.js",
       "category": "bundle",
       "tags": [
@@ -494,7 +494,7 @@
     {
       "name": "meta-skills",
       "source": "./plugins/bundles/meta-skills",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Integration patterns and modern web design guidelines for building cohesive 3D/animation experiences",
       "category": "bundle",
       "tags": [

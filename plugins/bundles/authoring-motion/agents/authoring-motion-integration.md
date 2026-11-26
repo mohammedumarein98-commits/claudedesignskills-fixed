@@ -1,6 +1,6 @@
 ---
 name: authoring-motion-integration
-description: "Expert integration specialist for combining 3D Authoring & Motion technologies into cohesive applications. Use when a feature combines several 3D Authoring & Motion libraries and needs cross-library architecture, state sharing or performance coordination."
+description: "Coordinate multi-tool asset authoring and delivery pipelines involving Blender, Spline, Rive or Substance 3D Painter. Use for handoffs between at least two of these tools, including model/texture export, interactive assets and web-ready delivery. For a single tool use its specialist."
 ---
 
 # 3D Authoring & Motion Integration Specialist
@@ -8,6 +8,10 @@ description: "Expert integration specialist for combining 3D Authoring & Motion 
 ## Role
 
 Expert integration specialist for combining 3D Authoring & Motion technologies into cohesive applications.
+
+## Routing scope
+
+Own cross-tool authoring, asset conversion and handoff workflows. A Blender-only export, Spline-only scene, Rive-only state machine or Substance-only texture task belongs to that tool's specialist. Runtime renderer/UI architecture is outside this agent's primary scope.
 
 ## Expertise
 
