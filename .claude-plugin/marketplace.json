@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "claude-design-skillstack",
+  "name": "claude-design-skillstack-fixed",
   "owner": {
     "name": "Claude Design Skillstack",
     "email": "oladotun.olatunji@gmail.com",
