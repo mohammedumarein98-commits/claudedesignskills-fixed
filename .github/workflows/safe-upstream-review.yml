@@ -1,0 +1,71 @@
+name: Safe upstream review
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: safe-upstream-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.repository == 'mohammedumarein98-commits/claudedesignskills-fixed' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check upstream and prepare review without changing main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet review
+          cd review
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          git remote add origin "https://github.com/$GH_REPO.git"
+          git remote add upstream https://github.com/freshtechbro/claudedesignskills.git
+          git fetch --no-tags origin main
+          git fetch --no-tags upstream main
+          upstream_sha="$(git rev-parse upstream/main)"
+          echo "Upstream: $upstream_sha" >> "$GITHUB_STEP_SUMMARY"
+          if git merge-base --is-ancestor "$upstream_sha" origin/main; then
+            echo 'Already up to date with upstream. No changes made.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          branch="sync/upstream-$upstream_sha"
+          existing="$(gh pr list --repo "$GH_REPO" --head "$branch" --state all --json number,state,url --limit 1)"
+          if [[ "$(jq length <<< "$existing")" != 0 ]]; then
+            echo "Existing review (including closed reviews): $(jq -r '.[0].url' <<< "$existing")" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git switch -c "$branch" origin/main
+          if ! git -c core.hooksPath=/dev/null merge --no-ff --no-edit "$upstream_sha"; then
+            echo 'Upstream merge needs manual review. Main was not changed.' >> "$GITHUB_STEP_SUMMARY"
+            git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort || true
+            exit 1
+          fi
+          # Never run code from the incoming upstream tree with this write token.
+          # Never push to main. Even clean merges require explicit human review.
+          if ! git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            git push origin "HEAD:refs/heads/$branch"
+          else
+            git fetch --no-tags origin "$branch"
+            git merge-base --is-ancestor "$upstream_sha" FETCH_HEAD
+          fi
+
+          gh pr create --repo "$GH_REPO" --base main --head "$branch" \
+            --title "Review upstream Skillstack update ${upstream_sha:0:7}" \
+            --body "Review before merging. Preserve the fork's marketplace identity, versions, PlayCanvas fix, agent descriptions, script repairs, and reference repairs. Run regression tests and bump affected plugin versions before release. This workflow has not executed upstream code or modified main." \
+            >> "$GITHUB_STEP_SUMMARY"
