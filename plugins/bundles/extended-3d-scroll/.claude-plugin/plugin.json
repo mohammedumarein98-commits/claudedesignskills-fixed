@@ -1,14 +1,14 @@
 {
   "name": "extended-3d-scroll",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Extended 3D graphics and smooth scroll stack with A-Frame, lightweight effects, PlayCanvas, PixiJS, Locomotive Scroll, and Barba.js",
   "author": {
     "name": "Claude Design Skillstack",
     "email": "oladotun.olatunji@gmail.com"
   },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/freshtechbro/claudedesignskills",
-  "repository": "https://github.com/freshtechbro/claudedesignskills.git",
+  "homepage": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed",
+  "repository": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed.git",
   "keywords": [
     "bundle",
     "3d",

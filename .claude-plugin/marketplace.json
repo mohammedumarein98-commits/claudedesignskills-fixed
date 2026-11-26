@@ -8,9 +8,9 @@
   },
   "metadata": {
     "description": "Professional design agency skillstack for 3D/WebGL, animation, and modern web development. Comprehensive collection covering Three.js, GSAP, React Three Fiber, Framer Motion, Babylon.js, and more. Includes 22 individual plugins + 5 category bundles.",
-    "version": "1.0.0",
-    "homepage": "https://github.com/freshtechbro/claudedesignskills",
-    "repository": "https://github.com/freshtechbro/claudedesignskills"
+    "version": "1.0.1",
+    "homepage": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed",
+    "repository": "https://github.com/mohammedumarein98-commits/claudedesignskills-fixed"
   },
   "plugins": [
     {
@@ -254,7 +254,7 @@
     {
       "name": "playcanvas-engine",
       "source": "./plugins/individual/playcanvas-engine",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Lightweight WebGL/WebGPU game engine with entity-component architecture and visual editor integration. Use this skill when building browser-based games, interactive 3D applications, or performance-critical web experiences. Triggers on tasks involving PlayCanvas, entity-component systems, game engine development, WebGL games, 3D browser applications, editor-first workflows, or real-time 3D rendering. Alternative to Three.js with game-specific features and integrated development environment.",
       "category": "3d-graphics",
       "tags": [
@@ -475,7 +475,7 @@
     {
       "name": "extended-3d-scroll",
       "source": "./plugins/bundles/extended-3d-scroll",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Extended 3D graphics and smooth scroll stack with A-Frame, lightweight effects, PlayCanvas, PixiJS, Locomotive Scroll, and Barba.js",
       "category": "bundle",
       "tags": [
